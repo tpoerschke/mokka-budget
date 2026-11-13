@@ -42,6 +42,7 @@
         <mapping class="de.timkodiert.mokka.domain.model.AccountTurnover"/>
         <mapping class="de.timkodiert.mokka.domain.model.ImportRule"/>
         <mapping class="de.timkodiert.mokka.domain.model.ImportConfiguration"/>
+        <mapping class="de.timkodiert.mokka.domain.model.Account"/>
 
     </session-factory>
 

@@ -48,6 +48,17 @@ public class UniqueTurnover extends BaseEntity {
     @JoinColumn(name = "fixed_turnover_id")
     private FixedTurnover fixedTurnover;
 
+    @Setter
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
+    @Setter
+    @ManyToOne
+    @JoinColumn(name = "target_account_id")
+    private Account targetAccount;
+
     public int getTotalValue() {
         return paymentInformations.stream().mapToInt(UniqueTurnoverInformation::getValueSigned).sum();
     }
