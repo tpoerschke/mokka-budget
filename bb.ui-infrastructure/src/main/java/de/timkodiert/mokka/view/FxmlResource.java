@@ -28,6 +28,8 @@ public enum FxmlResource {
     NEW_CATEGORY_VIEW("/fxml/NewCategory.fxml", null),
     CATEGORY_GROUP_MANAGE_VIEW("/fxml/category_group/Manage.fxml", "stageTitle.mdv.categoryGroups"),
     CATEGORY_GROUP_DETAIL_VIEW("/fxml/category_group/Detail.fxml", null),
+    ACCOUNT_MANAGE_VIEW("/fxml/account/Manage.fxml", "stageTitle.mdv.accounts"),
+    ACCOUNT_DETAIL_VIEW("/fxml/account/Detail.fxml", null),
     BILLING_MANAGE_VIEW("/fxml/billing/Manage.fxml", "stageTitle.mdv.billings"),
     BILLING_DETAIL_VIEW("/fxml/billing/Detail.fxml", null),
     UNIQUE_TURNOVER_SELECTOR_MODAL("/fxml/billing/UniqueTurnoverSelectorModal.fxml", null),

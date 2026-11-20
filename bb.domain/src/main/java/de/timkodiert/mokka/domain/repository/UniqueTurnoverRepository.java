@@ -62,6 +62,16 @@ public class UniqueTurnoverRepository extends Repository<UniqueTurnover> {
         return (int) Math.ceil((double) count / PAGE_SIZE);
     }
 
+    public boolean existsByAccount(int accountId) {
+        var context = getQueryContext();
+        var root = context.root();
+        var cb = context.criteriaBuilder();
+        var query = context.query();
+        query.select(root).where(cb.or(cb.equal(root.get(UniqueTurnover_.account).get(BaseEntity_.id), accountId),
+                                       cb.equal(root.get(UniqueTurnover_.targetAccount).get(BaseEntity_.id), accountId)));
+        return !executeQuery(query, 1).isEmpty();
+    }
+
     private Predicate getFixedTurnoverPredicate(Integer fixedTurnoverId, Root<UniqueTurnover> root) {
         var withoutFixedTurnover = root.get(UniqueTurnover_.fixedTurnover).get(BaseEntity_.id).isNull();
         var withFixedTurnover = entityManager.getSession().getCriteriaBuilder().equal(root.get(UniqueTurnover_.fixedTurnover).get(BaseEntity_.id), fixedTurnoverId);

@@ -20,12 +20,14 @@ import de.timkodiert.mokka.chart.ExpenseBreakdownService;
 import de.timkodiert.mokka.chart.ExpenseBreakdownServiceImpl;
 import de.timkodiert.mokka.chart.ExpenseTrendService;
 import de.timkodiert.mokka.chart.ExpenseTrendServiceImpl;
+import de.timkodiert.mokka.crud.AccountCrudServiceImpl;
 import de.timkodiert.mokka.crud.BillingCrudServiceImpl;
 import de.timkodiert.mokka.crud.CategoryCrudServiceImpl;
 import de.timkodiert.mokka.crud.CategoryGroupCrudServiceImpl;
 import de.timkodiert.mokka.crud.FixedTurnoverCrudServiceImpl;
 import de.timkodiert.mokka.crud.ImportConfigurationCrudServiceImpl;
 import de.timkodiert.mokka.crud.UniqueTurnoverCrudServiceImpl;
+import de.timkodiert.mokka.domain.AccountCrudService;
 import de.timkodiert.mokka.domain.BillingCrudService;
 import de.timkodiert.mokka.domain.CategoryCrudService;
 import de.timkodiert.mokka.domain.CategoryGroupCrudService;
@@ -68,6 +70,7 @@ public interface ServiceModule {
     @Binds CategoryGroupCrudService bindCategoryGroupCrudService(CategoryGroupCrudServiceImpl impl);
     @Binds BillingCrudService bindBillingCrudService(BillingCrudServiceImpl impl);
     @Binds ImportConfigurationCrudService bindImportConfigurationCrudService(ImportConfigurationCrudServiceImpl impl);
+    @Binds AccountCrudService bindAccountCrudService(AccountCrudServiceImpl impl);
 
     @Binds MonthlyOverviewService bindMonthlyOverviewService(MonthlyOverviewServiceImpl impl);
     @Binds BudgetService bindBudgetService(BudgetServiceImpl impl);
