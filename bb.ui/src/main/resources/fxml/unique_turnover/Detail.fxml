@@ -14,20 +14,21 @@
 <?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import de.timkodiert.mokka.ui.control.AutoCompleteTextField?>
+<?import de.timkodiert.mokka.ui.control.MoneyTextField?>
 <BorderPane fx:id="root" minHeight="-Infinity" minWidth="-Infinity" prefHeight="520.0" prefWidth="700.0"
             stylesheets="@../../../../../../src/main/resources/css/general-styles.css"
-            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="de.timkodiert.mokka.view.unique_turnover.UniqueTurnoverDetailView">
    <center>
-     <TabPane prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+     <TabPane fx:id="tabPane" prefHeight="200.0" prefWidth="200.0" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
        <Tab text="%detail.tab.information">
          <GridPane hgap="20.0" maxHeight="400.0" vgap="20.0">
            <columnConstraints>
@@ -35,6 +36,7 @@
              <ColumnConstraints fx:id="rightColumn" hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
            </columnConstraints>
            <rowConstraints>
+             <RowConstraints/>
              <RowConstraints/>
              <RowConstraints/>
              <RowConstraints/>
@@ -49,73 +51,89 @@
              <Label text="%detail.label.biller"/>
              <AutoCompleteTextField fx:id="billerTextField" maxWidth="1.7976931348623157E308" minWidth="-Infinity"/>
            </VBox>
-           <VBox prefHeight="200.0" prefWidth="100.0" GridPane.rowIndex="1">
+           <VBox prefWidth="100.0" GridPane.rowIndex="1" GridPane.rowSpan="2">
              <Label text="%detail.label.remark"/>
-             <TextArea fx:id="noteTextArea" maxHeight="-Infinity" maxWidth="1.7976931348623157E308" minHeight="-Infinity" prefHeight="230.0"/>
+             <TextArea fx:id="noteTextArea" minHeight="250.0"/>
            </VBox>
-           <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1">
+           <VBox prefWidth="100.0" GridPane.columnIndex="1">
              <Label text="%detail.label.date"/>
-             <DatePicker fx:id="datePicker" maxWidth="1.7976931348623157E308"/>
+             <DatePicker fx:id="datePicker" maxWidth="Infinity"/>
            </VBox>
-           <VBox prefHeight="200.0" prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-             <Label text="%detail.label.receiptPath"/>
-             <TextField fx:id="receiptTextField">
-               <VBox.margin>
-                 <Insets bottom="10.0"/>
-               </VBox.margin>
-             </TextField>
-             <ImageView fx:id="receiptImageView" fitHeight="200.0" fitWidth="250.0" pickOnBounds="true" preserveRatio="true"/>
+           <VBox prefWidth="100.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+             <Label text="%detail.label.account"/>
+             <ComboBox fx:id="accountComboBox" maxWidth="Infinity"/>
            </VBox>
-           <VBox GridPane.rowIndex="2">
+           <VBox fx:id="targetAccountContainer" GridPane.columnIndex="1" GridPane.rowIndex="2">
+             <Label text="%detail.label.targetAccount"/>
+             <ComboBox fx:id="targetAccountComboBox" maxWidth="Infinity"/>
+           </VBox>
+           <VBox GridPane.rowIndex="3">
              <Label text="%label.fixedTurnover"/>
-             <ComboBox fx:id="fixedTurnoverComboBox" prefWidth="150"/>
+             <ComboBox fx:id="fixedTurnoverComboBox" prefWidth="200"/>
            </VBox>
-           <HBox GridPane.rowIndex="3" GridPane.columnSpan="2" spacing="10" alignment="CENTER_LEFT">
+           <HBox GridPane.rowIndex="4" GridPane.columnSpan="2" spacing="10" alignment="CENTER_LEFT">
              <Separator prefWidth="15" HBox.hgrow="NEVER"/>
              <Label text="Import"/>
              <Separator HBox.hgrow="ALWAYS"/>
            </HBox>
-           <VBox GridPane.rowIndex="4">
+           <VBox GridPane.rowIndex="5">
              <Label text="%importView.table-column.receiverCol"/>
              <TextField fx:id="importReceiverTextField" editable="false"/>
            </VBox>
-           <VBox GridPane.rowIndex="5">
+           <VBox GridPane.rowIndex="6">
              <Label text="%importView.table-column.reference"/>
              <TextField fx:id="importReferenceTextField" editable="false"/>
            </VBox>
-           <VBox GridPane.rowIndex="4" GridPane.columnIndex="1">
+           <VBox GridPane.rowIndex="5" GridPane.columnIndex="1">
              <Label text="%importView.table-column.postingTextCol"/>
              <TextField fx:id="importPostingTextTextField" editable="false"/>
            </VBox>
-           <VBox GridPane.rowIndex="5" GridPane.columnIndex="1">
+           <VBox GridPane.rowIndex="6" GridPane.columnIndex="1">
              <Label text="%importView.table-column.amount"/>
              <TextField fx:id="importAmountTextField" editable="false"/>
            </VBox>
            <Message fx:id="amountWarningMessage" visible="false" description="%detail.importAmountWarning.message"
-                    styleClass="warning" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+                    styleClass="warning" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
          </GridPane>
        </Tab>
        <Tab text="%detail.tab.positions">
-         <HBox>
-           <TableView fx:id="expenseInfoTable" HBox.hgrow="ALWAYS">
-             <columns>
-               <TableColumn fx:id="expenseInfoPositionCol" maxWidth="1.7976931348623157E308" prefWidth="200.0" text="%detail.column.position"/>
-               <TableColumn fx:id="expenseInfoValueCol" maxWidth="1.7976931348623157E308" prefWidth="100.0" text="%detail.column.amount"/>
-               <TableColumn fx:id="expenseInfoCategoriesCol" maxWidth="1.7976931348623157E308" prefWidth="250.0" text="%detail.column.categories"/>
-             </columns>
-           </TableView>
-           <VBox spacing="10.0">
-             <HBox.margin>
-               <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
-             </HBox.margin>
-             <Button fx:id="addUniqueExpenseInformationButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#newUniqueExpenseInformation"
-                     text="%button.add"/>
-             <Button fx:id="editUniqueExpenseInformationButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#editUniqueExpenseInformation"
-                     text="%button.edit"/>
-             <Button fx:id="deleteUniqueExpenseInformationButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false"
-                     onAction="#deleteUniqueExpenseInformation" text="%button.delete"/>
+         <StackPane>
+           <VBox fx:id="singlePositionContainer" spacing="20.0" maxWidth="300.0" StackPane.alignment="TOP_LEFT">
+             <padding>
+               <Insets bottom="20.0" left="20.0" right="20.0" top="20.0"/>
+             </padding>
+             <VBox>
+               <Label text="%uniqueExpensesInfoDV.label.amount"/>
+               <MoneyTextField fx:id="singlePositionValueTextField"/>
+             </VBox>
+             <VBox>
+               <Label text="%uniqueExpensesInfoDV.label.direction"/>
+               <ComboBox fx:id="singlePositionDirectionComboBox" prefWidth="200.0"/>
+             </VBox>
+             <VBox>
+               <Label text="%uniqueExpensesInfoDV.label.category"/>
+               <ComboBox fx:id="singlePositionCategoryComboBox" prefWidth="200.0"/>
+             </VBox>
+             <Button fx:id="splitButton" mnemonicParsing="false" onAction="#splitPositions" text="%detail.button.split"/>
            </VBox>
-         </HBox>
+           <HBox fx:id="positionsTableContainer">
+             <TableView fx:id="expenseInfoTable" HBox.hgrow="ALWAYS">
+               <columns>
+                 <TableColumn fx:id="expenseInfoPositionCol" prefWidth="200.0" text="%detail.column.position"/>
+                 <TableColumn fx:id="expenseInfoValueCol" prefWidth="100.0" text="%detail.column.amount"/>
+                 <TableColumn fx:id="expenseInfoCategoriesCol" prefWidth="250.0" text="%detail.column.categories"/>
+               </columns>
+             </TableView>
+             <VBox spacing="10.0">
+               <HBox.margin>
+                 <Insets bottom="10.0" left="10.0" right="10.0" top="10.0"/>
+               </HBox.margin>
+               <Button fx:id="addUniqueExpenseInformationButton" mnemonicParsing="false" onAction="#newUniqueExpenseInformation" text="%button.add"/>
+               <Button fx:id="editUniqueExpenseInformationButton" mnemonicParsing="false" onAction="#editUniqueExpenseInformation" text="%button.edit"/>
+               <Button fx:id="deleteUniqueExpenseInformationButton" mnemonicParsing="false" onAction="#deleteUniqueExpenseInformation" text="%button.delete"/>
+             </VBox>
+           </HBox>
+         </StackPane>
        </Tab>
      </TabPane>
    </center>

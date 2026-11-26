@@ -88,7 +88,7 @@ public class UniqueTurnoverManageView extends BaseListManageView<UniqueTurnoverD
 
     @Override
     protected UniqueTurnoverDTO createEmptyEntity() {
-        return new UniqueTurnoverDTO();
+        return UniqueTurnoverDTO.withSinglePosition();
     }
 
     @Override

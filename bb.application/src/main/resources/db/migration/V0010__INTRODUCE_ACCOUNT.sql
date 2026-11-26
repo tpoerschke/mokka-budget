@@ -23,3 +23,9 @@ ALTER TABLE "UniqueTurnover" ADD COLUMN "target_account_id" INTEGER REFERENCES "
 -- noinspection SqlWithoutWhere
 UPDATE "UniqueTurnover"
 SET account_id = (SELECT id FROM "Account" WHERE name = 'Checking bank account');
+
+ALTER TABLE "AccountTurnover"
+    ADD COLUMN "account_id" INTEGER REFERENCES "Account" ("id");
+-- noinspection SqlWithoutWhere
+UPDATE "AccountTurnover"
+SET account_id = (SELECT id FROM "Account" WHERE name = 'Checking bank account');

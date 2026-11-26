@@ -70,7 +70,7 @@ public class UniqueExpenseInformationDetailView extends BaseDetailView<UniqueTur
         valueTextField.integerValueProperty().bindBidirectional(beanAdapter.getProperty(UniqueTurnoverInformationDTO::getValue, UniqueTurnoverInformationDTO::setValue));
         Bind.comboBox(directionComboBox,
                       beanAdapter.getProperty(UniqueTurnoverInformationDTO::getDirection, UniqueTurnoverInformationDTO::setDirection),
-                      Arrays.asList(TurnoverDirection.values()),
+                      Arrays.asList(TurnoverDirection.externalDirections()),
                       TurnoverDirection.class);
         Bind.comboBoxNullable(categoryComboBox,
                               beanAdapter.getProperty(UniqueTurnoverInformationDTO::getCategory, UniqueTurnoverInformationDTO::setCategory),

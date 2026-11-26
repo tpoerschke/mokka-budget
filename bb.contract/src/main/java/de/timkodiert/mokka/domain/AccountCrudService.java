@@ -4,6 +4,7 @@ import java.util.List;
 
 public interface AccountCrudService {
 
+    List<Reference<AccountDTO>> findAllAsReference();
     List<AccountDTO> readAll();
     AccountDTO readById(int id);
 

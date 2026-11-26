@@ -7,6 +7,7 @@ import org.mapstruct.factory.Mappers;
 
 import de.timkodiert.mokka.domain.AccountCrudService;
 import de.timkodiert.mokka.domain.AccountDTO;
+import de.timkodiert.mokka.domain.Reference;
 import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.repository.AccountsRepository;
 import de.timkodiert.mokka.domain.repository.UniqueTurnoverRepository;
@@ -20,6 +21,11 @@ public class AccountCrudServiceImpl implements AccountCrudService {
     public AccountCrudServiceImpl(AccountsRepository accountsRepository, UniqueTurnoverRepository uniqueTurnoverRepository) {
         this.accountsRepository = accountsRepository;
         this.uniqueTurnoverRepository = uniqueTurnoverRepository;
+    }
+
+    @Override
+    public List<Reference<AccountDTO>> findAllAsReference() {
+        return accountsRepository.findAll().stream().map(a -> new Reference<>(AccountDTO.class, a.getId(), a.getName())).toList();
     }
 
     @Override
