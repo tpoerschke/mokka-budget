@@ -18,6 +18,7 @@ import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.model.Category;
 import de.timkodiert.mokka.domain.model.UniqueTurnover;
 import de.timkodiert.mokka.domain.model.UniqueTurnoverInformation;
+import de.timkodiert.mokka.util.ObjectUtils;
 
 @Mapper
 public interface UniqueTurnoverMapper {
@@ -32,9 +33,7 @@ public interface UniqueTurnoverMapper {
     }
 
     default @Nullable Reference<AccountDTO> mapAccount(@Nullable Account account) {
-        return Optional.ofNullable(account)
-                       .map(a -> new Reference<>(AccountDTO.class, a.getId(), a.getName()))
-                       .orElse(null);
+        return ObjectUtils.ifNull(account, a -> new Reference<>(AccountDTO.class, a.getId(), a.getName()));
     }
 
     @Mapping(target = "category", source = "uniqueTurnoverInformation")

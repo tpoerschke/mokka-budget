@@ -32,6 +32,7 @@
                   <RowConstraints/>
                   <RowConstraints/>
                   <RowConstraints/>
+                  <RowConstraints/>
                   <RowConstraints vgrow="ALWAYS"/>
                </rowConstraints>
                <padding>
@@ -41,20 +42,28 @@
                   <Label text="%editExpense.label.position"/>
                   <TextField fx:id="positionTextField" />
                </VBox>
-               <VBox GridPane.rowIndex="1">
+               <VBox GridPane.rowIndex="1" GridPane.rowSpan="2">
                   <Label text="%editExpense.label.remark"/>
                   <TextArea fx:id="noteTextArea" prefHeight="200.0"/>
                </VBox>
-               <VBox GridPane.rowIndex="2">
+               <VBox GridPane.columnIndex="1">
+                  <Label text="%editExpense.label.categories"/>
+                  <ComboBox fx:id="categoryComboBox" prefWidth="200.0"/>
+               </VBox>
+               <VBox GridPane.columnIndex="1" GridPane.rowIndex="1">
+                  <Label text="%detail.label.account"/>
+                  <ComboBox fx:id="accountComboBox" prefWidth="200.0"/>
+               </VBox>
+               <VBox fx:id="targetAccountContainer" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                  <Label text="%detail.label.targetAccount"/>
+                  <ComboBox fx:id="targetAccountComboBox" prefWidth="200.0"/>
+               </VBox>
+               <VBox GridPane.rowIndex="3">
                   <Label text="%editExpense.label.direction"/>
                   <ComboBox fx:id="directionComboBox" prefWidth="200.0"/>
                </VBox>
-               <VBox GridPane.rowIndex="3">
+               <VBox GridPane.rowIndex="4">
                   <CheckBox fx:id="payInfoFutureOnlyCheckBox" text="Zahlungen nur für die Zukunft (und den aktuellen Monat) verwenden"/>
-               </VBox>
-               <VBox GridPane.columnIndex="1" GridPane.rowSpan="4">
-                  <Label text="%editExpense.label.categories"/>
-                 <ComboBox fx:id="categoryComboBox"/>
                </VBox>
             </GridPane>
          </Tab>

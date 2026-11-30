@@ -17,9 +17,19 @@ VALUES ('Checking bank account',
         COALESCE((SELECT SUM(CASE WHEN direction = 'IN' THEN value ELSE -value END) FROM "UniqueTurnoverInformation"), 0));
 
 -- SQLite erlaubt bei ADD COLUMN mit REFERENCES nur NULL als Default, daher nullable
-ALTER TABLE "UniqueTurnover" ADD COLUMN "account_id" INTEGER REFERENCES "Account" ("id");
-ALTER TABLE "UniqueTurnover" ADD COLUMN "target_account_id" INTEGER REFERENCES "Account" ("id");
+ALTER TABLE "FixedTurnover"
+    ADD COLUMN "account_id" INTEGER REFERENCES "Account" ("id");
+ALTER TABLE "FixedTurnover"
+    ADD COLUMN "target_account_id" INTEGER REFERENCES "Account" ("id");
+-- noinspection SqlWithoutWhere
+UPDATE "FixedTurnover"
+SET account_id = (SELECT id FROM "Account" WHERE name = 'Checking bank account');
 
+-- SQLite erlaubt bei ADD COLUMN mit REFERENCES nur NULL als Default, daher nullable
+ALTER TABLE "UniqueTurnover"
+    ADD COLUMN "account_id" INTEGER REFERENCES "Account" ("id");
+ALTER TABLE "UniqueTurnover"
+    ADD COLUMN "target_account_id" INTEGER REFERENCES "Account" ("id");
 -- noinspection SqlWithoutWhere
 UPDATE "UniqueTurnover"
 SET account_id = (SELECT id FROM "Account" WHERE name = 'Checking bank account');

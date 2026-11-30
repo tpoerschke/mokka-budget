@@ -13,6 +13,8 @@ import javax.inject.Inject;
 import javax.inject.Provider;
 
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -31,6 +33,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -41,7 +44,10 @@ import org.kordamp.ikonli.javafx.FontIcon;
 
 import de.timkodiert.mokka.converter.BbCurrencyStringConverter;
 import de.timkodiert.mokka.converter.Converters;
+import de.timkodiert.mokka.converter.ReferenceStringConverter;
 import de.timkodiert.mokka.dialog.StackTraceAlert;
+import de.timkodiert.mokka.domain.AccountCrudService;
+import de.timkodiert.mokka.domain.AccountDTO;
 import de.timkodiert.mokka.domain.AccountTurnoverDTO;
 import de.timkodiert.mokka.domain.CategoryCrudService;
 import de.timkodiert.mokka.domain.CategoryDTO;
@@ -57,6 +63,7 @@ import de.timkodiert.mokka.table.cell.DateTableCell;
 import de.timkodiert.mokka.table.cell.YearMonthTableCell;
 import de.timkodiert.mokka.ui.helper.Bind;
 import de.timkodiert.mokka.util.StageBuilder;
+import de.timkodiert.mokka.validation.TransferAccountValidation;
 import de.timkodiert.mokka.validation.ValidationResult;
 import de.timkodiert.mokka.validation.ValidationWrapperFactory;
 import de.timkodiert.mokka.view.mdv_base.EntityBaseDetailView;
@@ -78,6 +85,12 @@ public class FixedTurnoverDetailView extends EntityBaseDetailView<FixedTurnoverD
     private CheckBox payInfoFutureOnlyCheckBox;
     @FXML
     private ComboBox<Reference<CategoryDTO>> categoryComboBox;
+    @FXML
+    private ComboBox<Reference<AccountDTO>> accountComboBox;
+    @FXML
+    private VBox targetAccountContainer;
+    @FXML
+    private ComboBox<Reference<AccountDTO>> targetAccountComboBox;
 
     @FXML
     private Button addFixedExpenseInformationButton;
@@ -124,6 +137,7 @@ public class FixedTurnoverDetailView extends EntityBaseDetailView<FixedTurnoverD
     private final FixedTurnoverInformationDetailViewFactory fixedTurnoverInformationDetailViewFactory;
     private final Provider<StageBuilder> stageBuilderProvider;
     private final CategoryCrudService categoryCrudService;
+    private final AccountCrudService accountCrudService;
     private final FixedTurnoverCrudService crudService;
     private final LanguageManager languageManager;
 
@@ -135,12 +149,14 @@ public class FixedTurnoverDetailView extends EntityBaseDetailView<FixedTurnoverD
                                    FixedTurnoverInformationDetailViewFactory fixedTurnoverInformationDetailViewFactory,
                                    Provider<StageBuilder> stageBuilderProvider,
                                    CategoryCrudService categoryCrudService,
+                                   AccountCrudService accountCrudService,
                                    FixedTurnoverCrudService crudService,
                                    LanguageManager languageManager) {
         super(validationWrapperFactory);
         this.fixedTurnoverInformationDetailViewFactory = fixedTurnoverInformationDetailViewFactory;
         this.stageBuilderProvider = stageBuilderProvider;
         this.categoryCrudService = categoryCrudService;
+        this.accountCrudService = accountCrudService;
         this.crudService = crudService;
         this.languageManager = languageManager;
     }
@@ -188,9 +204,25 @@ public class FixedTurnoverDetailView extends EntityBaseDetailView<FixedTurnoverD
         importsDateCol.setSortType(TableColumn.SortType.DESCENDING);
         importsTable.getSortOrder().add(importsDateCol);
 
-        // Kategorien
+        // Kategorien & Konten
         List<Reference<CategoryDTO>> categories = categoryCrudService.readAllAsReference();
         Bind.comboBoxNullable(categoryComboBox, beanAdapter.getProperty(FixedTurnoverDTO::getCategory, FixedTurnoverDTO::setCategory), categories);
+        accountComboBox.setConverter(new ReferenceStringConverter<>());
+        accountComboBox.getItems().addAll(accountCrudService.findAllAsReference());
+        Bind.comboBox(accountComboBox, beanAdapter.getProperty(FixedTurnoverDTO::getAccount, FixedTurnoverDTO::setAccount));
+        Bind.comboBoxNullable(targetAccountComboBox,
+                              beanAdapter.getProperty(FixedTurnoverDTO::getTargetAccount, FixedTurnoverDTO::setTargetAccount),
+                              accountCrudService.findAllAsReference());
+        BooleanBinding transferDirection = directionComboBox.getSelectionModel().selectedItemProperty().isEqualTo(TurnoverDirection.TRANSFER);
+        targetAccountContainer.visibleProperty().bind(transferDirection);
+        targetAccountContainer.managedProperty().bind(transferDirection);
+        ObjectProperty<TurnoverDirection> directionProperty = beanAdapter.getProperty(FixedTurnoverDTO::getDirection, FixedTurnoverDTO::setDirection);
+        directionProperty.addListener((obs, oldVal, newVal) -> {
+            if (newVal != TurnoverDirection.TRANSFER && beanAdapter.getBean() != null && beanAdapter.getBean().getTargetAccount() != null) {
+                beanAdapter.getBean().setTargetAccount(null);
+                beanAdapter.setDirty(true);
+            }
+        });
 
         // Bindings
         positionTextField.textProperty().bindBidirectional(beanAdapter.getProperty(FixedTurnoverDTO::getPosition, FixedTurnoverDTO::setPosition));
@@ -211,8 +243,31 @@ public class FixedTurnoverDetailView extends EntityBaseDetailView<FixedTurnoverD
         // Validierung initialisieren
         validationMap.put("position", positionTextField);
         validationMap.put("direction", directionComboBox);
+        validationMap.put("account", accountComboBox);
         validationWrapper.register(beanAdapter.getProperty(FixedTurnoverDTO::getPosition, FixedTurnoverDTO::setPosition),
-                                   beanAdapter.getProperty(FixedTurnoverDTO::getDirection, FixedTurnoverDTO::setDirection));
+                                   beanAdapter.getProperty(FixedTurnoverDTO::getDirection, FixedTurnoverDTO::setDirection),
+                                   beanAdapter.getProperty(FixedTurnoverDTO::getAccount, FixedTurnoverDTO::setAccount));
+        ObjectProperty<Reference<AccountDTO>> accountProperty =
+                beanAdapter.getProperty(FixedTurnoverDTO::getAccount, FixedTurnoverDTO::setAccount);
+        ObjectProperty<Reference<AccountDTO>> targetAccountProperty =
+                beanAdapter.getProperty(FixedTurnoverDTO::getTargetAccount, FixedTurnoverDTO::setTargetAccount);
+        validationMap.put("targetAccount", targetAccountComboBox);
+        validationWrapper.registerCustomValidation("targetAccountRequired",
+                                                   targetAccountComboBox,
+                                                   () -> directionComboBox.getValue() == TurnoverDirection.TRANSFER && targetAccountProperty.get() == null
+                                                           ? ValidationResult.error("{attribute.notNull}")
+                                                           : ValidationResult.valid(),
+                                                   directionComboBox.getSelectionModel().selectedItemProperty(),
+                                                   targetAccountProperty);
+        validationWrapper.registerCustomValidation("transferAccountsDistinct",
+                                                   targetAccountComboBox,
+                                                   () -> directionComboBox.getValue() != TurnoverDirection.TRANSFER
+                                                           || TransferAccountValidation.areDistinct(accountProperty.get(), targetAccountProperty.get())
+                                                           ? ValidationResult.valid()
+                                                           : ValidationResult.error("{turnover.transferAccounts.distinct}"),
+                                                   directionComboBox.getSelectionModel().selectedItemProperty(),
+                                                   accountProperty,
+                                                   targetAccountProperty);
         validationWrapper.registerCustomValidation("paymentsOverlapping",
                                                    paymentInformationTableView,
                                                    () -> !beanAdapter.isEmpty().get() && beanAdapter.getBean().hasOverlappingPaymentInformations()

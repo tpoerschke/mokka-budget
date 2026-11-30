@@ -62,6 +62,7 @@ import de.timkodiert.mokka.ui.control.MoneyTextField;
 import de.timkodiert.mokka.ui.helper.Bind;
 import de.timkodiert.mokka.util.ObjectUtils;
 import de.timkodiert.mokka.util.StageBuilder;
+import de.timkodiert.mokka.validation.TransferAccountValidation;
 import de.timkodiert.mokka.validation.ValidationResult;
 import de.timkodiert.mokka.validation.ValidationWrapperFactory;
 import de.timkodiert.mokka.view.mdv_base.BeanAdapter;
@@ -234,6 +235,8 @@ public class UniqueTurnoverDetailView extends EntityBaseDetailView<UniqueTurnove
                                                            : ValidationResult.error("{amount.format.valid}"),
                                                    singlePositionValueTextField.getTextField().textProperty());
         validationMap.put("targetAccount", targetAccountComboBox);
+        ObjectProperty<Reference<AccountDTO>> accountProperty =
+                beanAdapter.getProperty(UniqueTurnoverDTO::getAccount, UniqueTurnoverDTO::setAccount);
         ObjectProperty<Reference<AccountDTO>> targetAccountProperty =
                 beanAdapter.getProperty(UniqueTurnoverDTO::getTargetAccount, UniqueTurnoverDTO::setTargetAccount);
         validationWrapper.registerCustomValidation("targetAccountRequired",
@@ -242,6 +245,15 @@ public class UniqueTurnoverDetailView extends EntityBaseDetailView<UniqueTurnove
                                                            ? ValidationResult.error("{attribute.notNull}")
                                                            : ValidationResult.valid(),
                                                    singlePositionDirectionComboBox.getSelectionModel().selectedItemProperty(),
+                                                   targetAccountProperty);
+        validationWrapper.registerCustomValidation("transferAccountsDistinct",
+                                                   targetAccountComboBox,
+                                                   () -> !isTransferSinglePosition()
+                                                           || TransferAccountValidation.areDistinct(accountProperty.get(), targetAccountProperty.get())
+                                                           ? ValidationResult.valid()
+                                                           : ValidationResult.error("{turnover.transferAccounts.distinct}"),
+                                                   singlePositionDirectionComboBox.getSelectionModel().selectedItemProperty(),
+                                                   accountProperty,
                                                    targetAccountProperty);
         validationWrapper.setTabPane(tabPane);
     }

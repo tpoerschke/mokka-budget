@@ -58,6 +58,10 @@ public class ValidationWrapper<T> {
     public boolean validate() {
         clearValidation();
 
+        if (beanAdapter.getBean() == null) {
+            return true;
+        }
+
         Validator validator = Validation.byDefaultProvider().configure().messageInterpolator(messageInterpolator).buildValidatorFactory().getValidator();
         Set<ConstraintViolation<T>> violations = validator.validate(beanAdapter.getBean());
 
