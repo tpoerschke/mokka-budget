@@ -5,6 +5,7 @@ import java.util.List;
 import jakarta.inject.Inject;
 import org.mapstruct.factory.Mappers;
 
+import de.timkodiert.mokka.account.AccountBalanceCalculatorFactory;
 import de.timkodiert.mokka.domain.AccountCrudService;
 import de.timkodiert.mokka.domain.AccountDTO;
 import de.timkodiert.mokka.domain.Reference;
@@ -16,11 +17,15 @@ public class AccountCrudServiceImpl implements AccountCrudService {
 
     private final AccountsRepository accountsRepository;
     private final UniqueTurnoverRepository uniqueTurnoverRepository;
+    private final AccountBalanceCalculatorFactory accountBalanceCalculatorFactory;
 
     @Inject
-    public AccountCrudServiceImpl(AccountsRepository accountsRepository, UniqueTurnoverRepository uniqueTurnoverRepository) {
+    public AccountCrudServiceImpl(AccountsRepository accountsRepository,
+                                  UniqueTurnoverRepository uniqueTurnoverRepository,
+                                  AccountBalanceCalculatorFactory accountBalanceCalculatorFactory) {
         this.accountsRepository = accountsRepository;
         this.uniqueTurnoverRepository = uniqueTurnoverRepository;
+        this.accountBalanceCalculatorFactory = accountBalanceCalculatorFactory;
     }
 
     @Override
@@ -46,6 +51,7 @@ public class AccountCrudServiceImpl implements AccountCrudService {
         AccountMapper accountMapper = Mappers.getMapper(AccountMapper.class);
         accountMapper.updateAccount(accountDTO, newAccount);
         newAccount.setBalance(newAccount.getBalanceReference());
+        accountBalanceCalculatorFactory.createBalanceCalculator(newAccount).calculateBalanceSinceReferenceDate();
         accountsRepository.persist(newAccount);
         return true;
     }
@@ -55,7 +61,8 @@ public class AccountCrudServiceImpl implements AccountCrudService {
         Account account = accountsRepository.findById(accountDTO.getId());
         AccountMapper accountMapper = Mappers.getMapper(AccountMapper.class);
         accountMapper.updateAccount(accountDTO, account);
-        accountsRepository.persist(account);
+        accountBalanceCalculatorFactory.createBalanceCalculator(account).calculateBalanceSinceReferenceDate();
+        accountsRepository.merge(account);
         return true;
     }
 
