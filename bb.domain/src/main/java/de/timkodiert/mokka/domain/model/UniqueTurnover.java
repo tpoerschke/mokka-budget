@@ -16,6 +16,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import de.timkodiert.mokka.domain.TurnoverDirection;
+
 @Getter
 @Entity
 public class UniqueTurnover extends BaseEntity {
@@ -65,5 +67,9 @@ public class UniqueTurnover extends BaseEntity {
 
     public boolean hasImport() {
         return accountTurnover != null;
+    }
+
+    public boolean isTransfer() {
+        return paymentInformations.getFirst().getDirection() == TurnoverDirection.TRANSFER;
     }
 }

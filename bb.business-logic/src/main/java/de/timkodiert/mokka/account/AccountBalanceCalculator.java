@@ -18,10 +18,17 @@ public class AccountBalanceCalculator {
     public void calculateBalanceSinceReferenceDate() {
         LocalDate referenceDate = account.getBalanceReferenceDate();
         int turnoverSum = uniqueTurnoverRepository.findAllForAccountAfterReferenceDate(account, referenceDate)
-                                                   .stream()
-                                                   .filter(turnover -> turnover.getDate().isAfter(referenceDate))
-                                                   .mapToInt(UniqueTurnover::getTotalValue)
-                                                   .sum();
+                                                  .stream()
+                                                  .mapToInt(this::amountForAccount)
+                                                  .sum();
         account.setBalance(account.getBalanceReference() + turnoverSum);
+    }
+
+    private int amountForAccount(UniqueTurnover turnover) {
+        if (turnover.isTransfer()) {
+            int transferValue = turnover.getPaymentInformations().getFirst().getValue();
+            return turnover.getAccount().getId() == account.getId() ? -transferValue : transferValue;
+        }
+        return turnover.getTotalValue();
     }
 }
