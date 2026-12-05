@@ -39,8 +39,11 @@ public class UniqueTurnoverDTO implements HasRowType {
         return dto;
     }
 
-    public double getTotalValue() {
-        return paymentInformations.stream().mapToDouble(UniqueTurnoverInformationDTO::getValueSigned).sum();
+    public int getTotalValue() {
+        if (!paymentInformations.isEmpty() && paymentInformations.getFirst().getDirection() == TurnoverDirection.TRANSFER) {
+            return paymentInformations.getFirst().getValue();
+        }
+        return paymentInformations.stream().mapToInt(UniqueTurnoverInformationDTO::getValueSigned).sum();
     }
 
     @Override
