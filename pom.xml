@@ -24,12 +24,12 @@
     <maven.exec.skip>false</maven.exec.skip>
 
     <!-- Infrastructure -->
-    <version.jfx>21.0.12</version.jfx>
+    <version.jfx>21.0.13</version.jfx>
     <version.dagger>2.60.1</version.dagger>
     <version.lombok>1.18.48</version.lombok>
     <version.commons-lang>3.21.0</version.commons-lang>
     <version.mapstruct>1.6.3</version.mapstruct>
-    <version.logback>1.6.5</version.logback>
+    <version.logback>1.6.6</version.logback>
     <version.jspecify>1.0.1</version.jspecify>
     <!-- UI -->
     <version.ikonli>12.4.0</version.ikonli>
@@ -37,13 +37,13 @@
     <version.xchart>3.9.0</version.xchart>
     <!-- Database -->
     <version.sqlite-jdbc>3.53.4.0</version.sqlite-jdbc>
-    <version.hibernate>6.6.58.Final</version.hibernate>
+    <version.hibernate>6.6.59.Final</version.hibernate>
     <version.flyway>11.20.3</version.flyway>
     <!-- Data Handling -->
     <version.commons-csv>1.14.1</version.commons-csv>
     <!-- Validation -->
     <version.validation-api>2.0.1.Final</version.validation-api>
-    <version.hibernate-validator>7.0.5.Final</version.hibernate-validator>
+    <version.hibernate-validator>7.0.7.Final</version.hibernate-validator>
     <version.el>6.0.1</version.el>
     <version.expressly>5.0.0</version.expressly>
     <!-- Testing -->
@@ -140,13 +140,13 @@
       </plugin>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.6.0</version>
+        <version>3.6.1</version>
       </plugin>
       <plugin>
         <!-- mvn clean verify jacoco:report -->
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.15</version>
+        <version>0.8.16</version>
         <executions>
           <execution>
             <goals>
