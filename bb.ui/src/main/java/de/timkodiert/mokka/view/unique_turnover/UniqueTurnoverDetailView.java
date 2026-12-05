@@ -18,6 +18,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -306,13 +307,25 @@ public class UniqueTurnoverDetailView extends EntityBaseDetailView<UniqueTurnove
                 beanAdapter.setDirty(true);
             }
         });
+
+        expenseInfoTable.getItems().addListener((ListChangeListener<UniqueTurnoverInformationDTO>) change -> syncSinglePositionAdapter());
+        splitMode.addListener((obs, wasSplit, isSplit) -> syncSinglePositionAdapter());
+    }
+
+    private void syncSinglePositionAdapter() {
+        UniqueTurnoverInformationDTO target = null;
+        if (!splitMode.get() && expenseInfoTable.getItems().size() == 1) {
+            target = expenseInfoTable.getItems().getFirst();
+        }
+        if (!Objects.equals(singlePositionAdapter.getBean(), target)) {
+            singlePositionAdapter.setBean(target);
+        }
     }
 
     @Override
     protected void beanSet() {
         splitMode.set(false);
-        List<UniqueTurnoverInformationDTO> positions = ObjectUtils.ifNull(beanAdapter.getBean(), UniqueTurnoverDTO::getPaymentInformations);
-        singlePositionAdapter.setBean(positions != null && positions.size() == 1 ? positions.getFirst() : null);
+        syncSinglePositionAdapter();
 
         AccountTurnoverDTO accountTurnover = ObjectUtils.ifNull(beanAdapter.getBean(), UniqueTurnoverDTO::getAccountTurnover);
         importReceiverTextField.setText(ObjectUtils.ifNull(accountTurnover, AccountTurnoverDTO::getReceiver));
