@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import de.timkodiert.mokka.domain.PaymentType;
 import de.timkodiert.mokka.domain.TurnoverDirection;
+import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.model.Category;
 import de.timkodiert.mokka.domain.model.FixedTurnover;
 import de.timkodiert.mokka.domain.model.MonthYear;
@@ -20,9 +21,14 @@ public class TestDataProvider {
     private TestDataProvider() {}
 
     public static UniqueTurnover createUniqueTurnover(LocalDate date, String receiver, int amount) {
+        return createUniqueTurnover(date, receiver, amount, null);
+    }
+
+    public static UniqueTurnover createUniqueTurnover(LocalDate date, String receiver, int amount, Account account) {
         UniqueTurnover turnover = new UniqueTurnover();
         turnover.setDate(date);
         turnover.setBiller(receiver);
+        turnover.setAccount(account);
         UniqueTurnoverInformation info = UniqueTurnoverInformation.total(turnover, amount);
         turnover.getPaymentInformations().add(info);
         return turnover;
@@ -34,6 +40,13 @@ public class TestDataProvider {
         UniqueTurnoverInformation info = turnover.getPaymentInformations().getFirst();
         info.setCategory(category);
         category.getUniqueTurnoverInformation().add(info);
+        return turnover;
+    }
+
+    public static UniqueTurnover createTransfer(LocalDate date, String receiver, int amount, Account account, Account targetAccount) {
+        UniqueTurnover turnover = createUniqueTurnover(date, receiver, amount, account);
+        turnover.setTargetAccount(targetAccount);
+        turnover.getPaymentInformations().getFirst().setDirection(TurnoverDirection.TRANSFER);
         return turnover;
     }
 
@@ -57,6 +70,14 @@ public class TestDataProvider {
         turnover.setCategory(category);
         category.getFixedExpenses().add(turnover);
         return turnover;
+    }
+
+    public static Account createAccount(String name, int balance, LocalDate referenceDate) {
+        Account account = new Account();
+        account.setName(name);
+        account.setBalanceReference(balance);
+        account.setBalanceReferenceDate(referenceDate);
+        return account;
     }
 
     public static Category createCategory(String name) {

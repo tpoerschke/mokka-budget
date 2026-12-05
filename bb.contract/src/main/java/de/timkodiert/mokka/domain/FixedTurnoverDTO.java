@@ -22,6 +22,9 @@ public class FixedTurnoverDTO {
     private PaymentType paymentType;
     @NotNull(message = "{attribute.notNull}")
     private TurnoverDirection direction;
+    @NotNull(message = "{attribute.notNull}")
+    private Reference<AccountDTO> account;
+    private Reference<AccountDTO> targetAccount;
     private boolean usePaymentInfoForFutureOnly;
     private List<PaymentInformationDTO> paymentInformations = new ArrayList<>();
     private List<ImportRuleDTO> importRules = new ArrayList<>();

@@ -181,6 +181,11 @@ public class MainViewImpl implements Initializable, MainView {
     }
 
     @FXML
+    private void openAccountsManageView(ActionEvent event) {
+        loadViewPartial(FxmlResource.ACCOUNT_MANAGE_VIEW);
+    }
+
+    @FXML
     private void openSettingsView() {
         propertiesService.buildWindow().showAndWait();
     }

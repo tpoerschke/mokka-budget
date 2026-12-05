@@ -1,0 +1,6 @@
+<configuration>
+  <logger name="org.hibernate" level="WARN"/>
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+</configuration>

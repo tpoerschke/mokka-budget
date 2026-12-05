@@ -3,6 +3,7 @@ package de.timkodiert.mokka.domain.repository;
 import dagger.Binds;
 import dagger.Module;
 
+import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.model.AccountTurnover;
 import de.timkodiert.mokka.domain.model.Billing;
 import de.timkodiert.mokka.domain.model.Category;
@@ -46,4 +47,7 @@ public interface RepositoryModule {
 
     @Binds
     Repository<ImportConfiguration> provideImportConfigurationsRepository(ImportConfigurationsRepository impl);
+
+    @Binds
+    Repository<Account> provideAccountsRepository(AccountsRepository impl);
 }

@@ -8,14 +8,17 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
+import de.timkodiert.mokka.domain.AccountDTO;
 import de.timkodiert.mokka.domain.CategoryDTO;
 import de.timkodiert.mokka.domain.FixedTurnoverDTO;
 import de.timkodiert.mokka.domain.Reference;
 import de.timkodiert.mokka.domain.UniqueTurnoverDTO;
 import de.timkodiert.mokka.domain.UniqueTurnoverInformationDTO;
+import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.model.Category;
 import de.timkodiert.mokka.domain.model.UniqueTurnover;
 import de.timkodiert.mokka.domain.model.UniqueTurnoverInformation;
+import de.timkodiert.mokka.util.ObjectUtils;
 
 @Mapper
 public interface UniqueTurnoverMapper {
@@ -27,6 +30,10 @@ public interface UniqueTurnoverMapper {
         return Optional.ofNullable(uniqueTurnover.getFixedTurnover())
                        .map(ft -> new Reference<>(FixedTurnoverDTO.class, ft.getId(), ft.getPosition()))
                        .orElse(null);
+    }
+
+    default @Nullable Reference<AccountDTO> mapAccount(@Nullable Account account) {
+        return ObjectUtils.ifNull(account, a -> new Reference<>(AccountDTO.class, a.getId(), a.getName()));
     }
 
     @Mapping(target = "category", source = "uniqueTurnoverInformation")
@@ -42,6 +49,8 @@ public interface UniqueTurnoverMapper {
 
     @Mapping(target = "accountTurnover", ignore = true)
     @Mapping(target = "fixedTurnover", expression = "java(referenceResolver.resolve(dto.getFixedTurnover()))")
+    @Mapping(target = "account", expression = "java(referenceResolver.resolve(dto.getAccount()))")
+    @Mapping(target = "targetAccount", expression = "java(referenceResolver.resolve(dto.getTargetAccount()))")
     void updateUniqueTurnover(UniqueTurnoverDTO dto, @MappingTarget UniqueTurnover uniqueTurnover, @Context ReferenceResolver referenceResolver);
 
     @Mapping(target = "category", expression = "java(referenceResolver.resolve(uniqueTurnoverInformationDTO.getCategory()))")

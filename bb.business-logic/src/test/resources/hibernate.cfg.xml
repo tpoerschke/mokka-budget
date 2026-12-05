@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN" "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+
+        <property name="hibernate.connection.driver_class">org.sqlite.JDBC</property>
+        <property name="hibernate.connection.username">bb</property>
+        <property name="hibernate.connection.password" />
+        <property name="hibernate.globally_quoted_identifiers">true</property>
+        <property name="hibernate.connection.pool_size">1</property>
+        <property name="hibernate.dialect">org.hibernate.community.dialect.SQLiteDialect</property>
+        <property name="hibernate.cache.provider_class">org.hibernate.cache.internal.NoCacheProvider</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.hbm2ddl.auto">create-drop</property>
+        <property name="hibernate.implicit_naming_strategy">org.hibernate.boot.model.naming.ImplicitNamingStrategyComponentPathImpl</property>
+
+        <mapping class="de.timkodiert.mokka.domain.model.FixedTurnover" />
+        <mapping class="de.timkodiert.mokka.domain.model.PaymentInformation" />
+        <mapping class="de.timkodiert.mokka.domain.model.Category" />
+        <mapping class="de.timkodiert.mokka.domain.model.CategoryGroup"/>
+        <mapping class="de.timkodiert.mokka.domain.model.UniqueTurnover" />
+        <mapping class="de.timkodiert.mokka.domain.model.UniqueTurnoverInformation" />
+        <mapping class="de.timkodiert.mokka.domain.model.Billing"/>
+        <mapping class="de.timkodiert.mokka.domain.model.AccountTurnover"/>
+        <mapping class="de.timkodiert.mokka.domain.model.ImportRule"/>
+        <mapping class="de.timkodiert.mokka.domain.model.ImportConfiguration"/>
+        <mapping class="de.timkodiert.mokka.domain.model.Account"/>
+
+    </session-factory>
+</hibernate-configuration>

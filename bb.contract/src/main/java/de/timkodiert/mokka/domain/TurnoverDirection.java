@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum TurnoverDirection {
 
-    IN(1), OUT(-1);
+    IN(1), OUT(-1), TRANSFER(0);
 
     private final int sign;
 
@@ -17,5 +17,9 @@ public enum TurnoverDirection {
             case -1, 0 -> OUT;
             default -> throw new IllegalStateException("Unexpected value: " + (int) Math.signum(value));
         };
+    }
+
+    public static TurnoverDirection[] externalDirections() {
+        return new TurnoverDirection[] {IN, OUT};
     }
 }

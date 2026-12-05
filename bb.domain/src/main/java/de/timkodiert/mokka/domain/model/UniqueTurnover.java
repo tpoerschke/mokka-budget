@@ -16,6 +16,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import de.timkodiert.mokka.domain.TurnoverDirection;
+
 @Getter
 @Entity
 public class UniqueTurnover extends BaseEntity {
@@ -48,11 +50,26 @@ public class UniqueTurnover extends BaseEntity {
     @JoinColumn(name = "fixed_turnover_id")
     private FixedTurnover fixedTurnover;
 
+    @Setter
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
+    @Setter
+    @ManyToOne
+    @JoinColumn(name = "target_account_id")
+    private Account targetAccount;
+
     public int getTotalValue() {
         return paymentInformations.stream().mapToInt(UniqueTurnoverInformation::getValueSigned).sum();
     }
 
     public boolean hasImport() {
         return accountTurnover != null;
+    }
+
+    public boolean isTransfer() {
+        return paymentInformations.getFirst().getDirection() == TurnoverDirection.TRANSFER;
     }
 }

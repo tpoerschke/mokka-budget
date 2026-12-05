@@ -2,10 +2,19 @@ package de.timkodiert.mokka.util;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 public class CollectionUtils {
+
+    public static <T> Set<T> union(Set<T> list1, Set<T> list2) {
+        Set<T> result = new HashSet<>();
+        result.addAll(list1);
+        result.addAll(list2);
+        return Collections.unmodifiableSet(result);
+    }
 
     public static <T> List<T> union(List<T> list1, List<T> list2) {
         List<T> result = new ArrayList<>();

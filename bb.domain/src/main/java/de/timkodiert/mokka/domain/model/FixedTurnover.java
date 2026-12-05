@@ -16,6 +16,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -43,6 +44,17 @@ public class FixedTurnover extends BaseEntity implements Categorizable {
     @Enumerated(value = EnumType.STRING)
     @Column(nullable = false)
     private TurnoverDirection direction = TurnoverDirection.OUT;
+
+    @Setter
+    @NotNull
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
+    @Setter
+    @ManyToOne
+    @JoinColumn(name = "target_account_id")
+    private Account targetAccount;
 
     @Setter
     @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})

@@ -1,39 +1,40 @@
 package de.timkodiert.mokka.crud;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.inject.Inject;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.mapstruct.factory.Mappers;
 
+import de.timkodiert.mokka.account.AccountBalanceCalculatorFactory;
 import de.timkodiert.mokka.domain.FixedTurnoverDTO;
 import de.timkodiert.mokka.domain.ManageViewContainer;
 import de.timkodiert.mokka.domain.Reference;
 import de.timkodiert.mokka.domain.SimplifiedUniqueTurnoverDTO;
 import de.timkodiert.mokka.domain.UniqueTurnoverCrudService;
 import de.timkodiert.mokka.domain.UniqueTurnoverDTO;
+import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.model.Category;
 import de.timkodiert.mokka.domain.model.UniqueTurnover;
 import de.timkodiert.mokka.domain.model.UniqueTurnoverInformation;
+import de.timkodiert.mokka.domain.repository.AccountsRepository;
 import de.timkodiert.mokka.domain.repository.UniqueExpenseInformationRepository;
 import de.timkodiert.mokka.domain.repository.UniqueTurnoverRepository;
 import de.timkodiert.mokka.representation.RowType;
+import de.timkodiert.mokka.util.CollectionUtils;
 import de.timkodiert.mokka.util.ObjectUtils;
 
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService {
 
     private final ReferenceResolver referenceResolver;
     private final UniqueTurnoverRepository uniqueTurnoverRepository;
     private final UniqueExpenseInformationRepository uniqueTurnoverInformationRepository;
-
-    @Inject
-    public UniqueTurnoverCrudServiceImpl(ReferenceResolver referenceResolver,
-                                         UniqueTurnoverRepository uniqueTurnoverRepository,
-                                         UniqueExpenseInformationRepository uniqueTurnoverInformationRepository) {
-        this.referenceResolver = referenceResolver;
-        this.uniqueTurnoverRepository = uniqueTurnoverRepository;
-        this.uniqueTurnoverInformationRepository = uniqueTurnoverInformationRepository;
-    }
+    private final AccountBalanceCalculatorFactory accountBalanceCalculatorFactory;
+    private final AccountsRepository accountsRepository;
 
     @Override
     public ManageViewContainer<UniqueTurnoverDTO> readAll(int page, @Nullable Reference<FixedTurnoverDTO> fixedTurnoverRef) {
@@ -68,16 +69,20 @@ public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService 
         uniqueTurnoverMapper.updateUniqueTurnover(uniqueTurnoverDTO, uniqueTurnover, referenceResolver);
         linkTurnoverInformation(uniqueTurnover);
         uniqueTurnoverRepository.merge(uniqueTurnover);
+        calculateAccountBalances(uniqueTurnover);
         return true;
     }
 
     @Override
     public boolean update(UniqueTurnoverDTO uniqueTurnoverDTO) {
         UniqueTurnover uniqueTurnover = uniqueTurnoverRepository.findById(uniqueTurnoverDTO.getId());
+        Set<Account> accountsPreUpdate = getAccounts(uniqueTurnover);
         UniqueTurnoverMapper uniqueTurnoverMapper = Mappers.getMapper(UniqueTurnoverMapper.class);
         uniqueTurnoverMapper.updateUniqueTurnover(uniqueTurnoverDTO, uniqueTurnover, referenceResolver);
         linkTurnoverInformation(uniqueTurnover);
         uniqueTurnoverRepository.merge(uniqueTurnover);
+        Set<Account> accountsAfterUpdate = getAccounts(uniqueTurnover);
+        calculateAccountBalances(CollectionUtils.union(accountsPreUpdate, accountsAfterUpdate));
         return true;
     }
 
@@ -88,6 +93,7 @@ public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService 
             return false;
         }
         uniqueTurnoverRepository.remove(uniqueTurnover);
+        calculateAccountBalances(uniqueTurnover);
         return true;
     }
 
@@ -108,6 +114,29 @@ public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService 
                 category.getUniqueExpenseInformation().add(info);
             }
         });
+    }
+
+    private void calculateAccountBalances(UniqueTurnover turnover) {
+        calculateBalanceAndPersist(turnover.getAccount());
+        if (turnover.isTransfer()) {
+            calculateBalanceAndPersist(turnover.getTargetAccount());
+        }
+    }
+
+    private Set<Account> getAccounts(UniqueTurnover turnover) {
+        if (turnover.isTransfer()) {
+            return Set.of(turnover.getAccount(), turnover.getTargetAccount());
+        }
+        return Set.of(turnover.getAccount());
+    }
+
+    private void calculateAccountBalances(Collection<Account> accounts) {
+        accounts.forEach(this::calculateBalanceAndPersist);
+    }
+
+    private void calculateBalanceAndPersist(Account account) {
+        accountBalanceCalculatorFactory.createBalanceCalculator(account).calculateBalanceSinceReferenceDate();
+        accountsRepository.merge(account);
     }
 
     @Override

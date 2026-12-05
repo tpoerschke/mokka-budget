@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
@@ -17,10 +18,18 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import javafx.application.Platform;
 import javafx.beans.Observable;
+import javafx.scene.Parent;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Control;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
+import lombok.Setter;
+import org.jspecify.annotations.Nullable;
+import org.kordamp.ikonli.bootstrapicons.BootstrapIcons;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import de.timkodiert.mokka.exception.TechnicalException;
 import de.timkodiert.mokka.view.mdv_base.BeanAdapter;
@@ -34,6 +43,9 @@ public class ValidationWrapper<T> {
     private final Map<String, Control> propertyNodeMap;
     private final Map<String, CustomValidation> customValidationMap = new HashMap<>();
 
+    @Setter
+    private @Nullable TabPane tabPane;
+
     @AssistedInject
     public ValidationWrapper(MessageInterpolator messageInterpolator,
                              @Assisted Map<String, Control> propertyNodeMap,
@@ -45,6 +57,10 @@ public class ValidationWrapper<T> {
 
     public boolean validate() {
         clearValidation();
+
+        if (beanAdapter.getBean() == null) {
+            return true;
+        }
 
         Validator validator = Validation.byDefaultProvider().configure().messageInterpolator(messageInterpolator).buildValidatorFactory().getValidator();
         Set<ConstraintViolation<T>> violations = validator.validate(beanAdapter.getBean());
@@ -76,12 +92,35 @@ public class ValidationWrapper<T> {
                 default -> control.pseudoClassStateChanged(Styles.STATE_DANGER, true);
             }
         });
+        controlsWithMessages.keySet().forEach(this::findAndMarkTabContainer);
         return controlsWithMessages.isEmpty();
     }
 
     public void clearValidation() {
         propertyNodeMap.values().forEach(this::clearControlValidation);
         customValidationMap.values().forEach(customValidation -> clearControlValidation(customValidation.control()));
+        if (tabPane != null) {
+            tabPane.getTabs().forEach(tab -> tab.setGraphic(null));
+        }
+    }
+
+    private void findAndMarkTabContainer(Parent node) {
+        if (tabPane == null) {
+            return;
+        }
+        Parent parent = node.getParent();
+        if (parent == null) {
+            return;
+        }
+        Optional<Tab> optTab = tabPane.getTabs().stream().filter(t -> t.getContent() == parent).findAny();
+        if (optTab.isPresent()) {
+            Label iconLabel = new Label();
+            iconLabel.setGraphic(FontIcon.of(BootstrapIcons.EXCLAMATION));
+            iconLabel.getStyleClass().add(Styles.DANGER);
+            optTab.get().setGraphic(iconLabel);
+            return;
+        }
+        findAndMarkTabContainer(parent);
     }
 
     private void clearControlValidation(Control control) {

@@ -6,10 +6,12 @@ import java.util.Map;
 
 import jakarta.inject.Inject;
 
+import de.timkodiert.mokka.domain.AccountDTO;
 import de.timkodiert.mokka.domain.CategoryDTO;
 import de.timkodiert.mokka.domain.CategoryGroupDTO;
 import de.timkodiert.mokka.domain.FixedTurnoverDTO;
 import de.timkodiert.mokka.domain.Reference;
+import de.timkodiert.mokka.domain.repository.AccountsRepository;
 import de.timkodiert.mokka.domain.repository.CategoriesRepository;
 import de.timkodiert.mokka.domain.repository.CategoryGroupsRepository;
 import de.timkodiert.mokka.domain.repository.FixedExpensesRepository;
@@ -22,10 +24,12 @@ public class ReferenceResolver {
     @Inject
     public ReferenceResolver(CategoryGroupsRepository categoryGroupsRepository,
                              CategoriesRepository categoriesRepository,
-                             FixedExpensesRepository fixedExpensesRepository) {
+                             FixedExpensesRepository fixedExpensesRepository,
+                             AccountsRepository accountsRepository) {
         repositoryMap.put(CategoryGroupDTO.class, categoryGroupsRepository);
         repositoryMap.put(CategoryDTO.class, categoriesRepository);
         repositoryMap.put(FixedTurnoverDTO.class, fixedExpensesRepository);
+        repositoryMap.put(AccountDTO.class, accountsRepository);
     }
 
     public <R, T> T resolve(Reference<R> reference) {

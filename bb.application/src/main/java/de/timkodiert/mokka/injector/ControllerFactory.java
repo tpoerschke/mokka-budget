@@ -13,6 +13,8 @@ import de.timkodiert.mokka.view.AnnualOverviewView;
 import de.timkodiert.mokka.view.MonthlyOverviewView;
 import de.timkodiert.mokka.view.View;
 import de.timkodiert.mokka.view.about.AboutView;
+import de.timkodiert.mokka.view.account.AccountDetailView;
+import de.timkodiert.mokka.view.account.AccountManageView;
 import de.timkodiert.mokka.view.analysis.AnalysisView;
 import de.timkodiert.mokka.view.billing.BillingDetailView;
 import de.timkodiert.mokka.view.billing.BillingManageView;
@@ -63,6 +65,8 @@ public class ControllerFactory {
         viewControllerMap.put(CategoryGroupDetailView.class, viewComponent::getCategoryGroupDetailView);
         viewControllerMap.put(BillingManageView.class, viewComponent::getBillingManageView);
         viewControllerMap.put(BillingDetailView.class, viewComponent::getBillingDetailView);
+        viewControllerMap.put(AccountManageView.class, viewComponent::getAccountManageView);
+        viewControllerMap.put(AccountDetailView.class, viewComponent::getAccountDetailView);
         // Technische Ansichten
         viewControllerMap.put(MigrationView.class, viewComponent::getMigrationView);
         viewControllerMap.put(EncryptionSetupView.class, viewComponent::getGatekeeperView);

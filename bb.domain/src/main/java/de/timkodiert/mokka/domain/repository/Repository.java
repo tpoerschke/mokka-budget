@@ -59,6 +59,10 @@ public abstract class Repository<T> {
         return new CriteriaContext<>(criteriaQuery, session.getCriteriaBuilder(), root);
     }
 
+    protected List<T> executeQuery(CriteriaQuery<T> criteriaQuery) {
+        return entityManager.getSession().createQuery(criteriaQuery).getResultList();
+    }
+
     protected List<T> executeQuery(CriteriaQuery<T> criteriaQuery, int limit) {
         return entityManager.getSession().createQuery(criteriaQuery).setMaxResults(limit).getResultList();
     }

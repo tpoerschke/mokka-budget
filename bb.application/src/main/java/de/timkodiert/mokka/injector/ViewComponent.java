@@ -18,6 +18,8 @@ import de.timkodiert.mokka.view.AnnualOverviewView;
 import de.timkodiert.mokka.view.MainViewImpl;
 import de.timkodiert.mokka.view.MonthlyOverviewView;
 import de.timkodiert.mokka.view.about.AboutView;
+import de.timkodiert.mokka.view.account.AccountDetailView;
+import de.timkodiert.mokka.view.account.AccountManageView;
 import de.timkodiert.mokka.view.analysis.AnalysisView;
 import de.timkodiert.mokka.view.billing.BillingDetailView;
 import de.timkodiert.mokka.view.billing.BillingManageView;
@@ -82,6 +84,12 @@ public interface ViewComponent {
     // -----------------------------------
     BillingManageView getBillingManageView();
     BillingDetailView getBillingDetailView();
+
+    // -----------------------------------
+    // Bankkonten
+    // -----------------------------------
+    AccountManageView getAccountManageView();
+    AccountDetailView getAccountDetailView();
 
     // -----------------------------------
     // Importkonfigurationen

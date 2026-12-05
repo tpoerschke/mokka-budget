@@ -26,9 +26,24 @@ public class UniqueTurnoverDTO implements HasRowType {
     private List<UniqueTurnoverInformationDTO> paymentInformations = new ArrayList<>();
     private Reference<FixedTurnoverDTO> fixedTurnover;
     private AccountTurnoverDTO accountTurnover;
+    @NotNull(message = "{attribute.notNull}")
+    private Reference<AccountDTO> account;
+    private Reference<AccountDTO> targetAccount;
 
-    public double getTotalValue() {
-        return paymentInformations.stream().mapToDouble(UniqueTurnoverInformationDTO::getValueSigned).sum();
+    public static UniqueTurnoverDTO withSinglePosition() {
+        UniqueTurnoverInformationDTO total = new UniqueTurnoverInformationDTO();
+        total.setLabel("Gesamt");
+        total.setDirection(TurnoverDirection.OUT);
+        UniqueTurnoverDTO dto = new UniqueTurnoverDTO();
+        dto.getPaymentInformations().add(total);
+        return dto;
+    }
+
+    public int getTotalValue() {
+        if (!paymentInformations.isEmpty() && paymentInformations.getFirst().getDirection() == TurnoverDirection.TRANSFER) {
+            return paymentInformations.getFirst().getValue();
+        }
+        return paymentInformations.stream().mapToInt(UniqueTurnoverInformationDTO::getValueSigned).sum();
     }
 
     @Override
