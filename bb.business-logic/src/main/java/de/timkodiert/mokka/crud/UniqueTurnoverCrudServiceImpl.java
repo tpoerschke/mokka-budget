@@ -1,6 +1,8 @@
 package de.timkodiert.mokka.crud;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.inject.Inject;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import de.timkodiert.mokka.domain.repository.AccountsRepository;
 import de.timkodiert.mokka.domain.repository.UniqueExpenseInformationRepository;
 import de.timkodiert.mokka.domain.repository.UniqueTurnoverRepository;
 import de.timkodiert.mokka.representation.RowType;
+import de.timkodiert.mokka.util.CollectionUtils;
 import de.timkodiert.mokka.util.ObjectUtils;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -73,11 +76,13 @@ public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService 
     @Override
     public boolean update(UniqueTurnoverDTO uniqueTurnoverDTO) {
         UniqueTurnover uniqueTurnover = uniqueTurnoverRepository.findById(uniqueTurnoverDTO.getId());
+        Set<Account> accountsPreUpdate = getAccounts(uniqueTurnover);
         UniqueTurnoverMapper uniqueTurnoverMapper = Mappers.getMapper(UniqueTurnoverMapper.class);
         uniqueTurnoverMapper.updateUniqueTurnover(uniqueTurnoverDTO, uniqueTurnover, referenceResolver);
         linkTurnoverInformation(uniqueTurnover);
         uniqueTurnoverRepository.merge(uniqueTurnover);
-        calculateAccountBalances(uniqueTurnover);
+        Set<Account> accountsAfterUpdate = getAccounts(uniqueTurnover);
+        calculateAccountBalances(CollectionUtils.union(accountsPreUpdate, accountsAfterUpdate));
         return true;
     }
 
@@ -116,6 +121,17 @@ public class UniqueTurnoverCrudServiceImpl implements UniqueTurnoverCrudService 
         if (turnover.isTransfer()) {
             calculateBalanceAndPersist(turnover.getTargetAccount());
         }
+    }
+
+    private Set<Account> getAccounts(UniqueTurnover turnover) {
+        if (turnover.isTransfer()) {
+            return Set.of(turnover.getAccount(), turnover.getTargetAccount());
+        }
+        return Set.of(turnover.getAccount());
+    }
+
+    private void calculateAccountBalances(Collection<Account> accounts) {
+        accounts.forEach(this::calculateBalanceAndPersist);
     }
 
     private void calculateBalanceAndPersist(Account account) {
