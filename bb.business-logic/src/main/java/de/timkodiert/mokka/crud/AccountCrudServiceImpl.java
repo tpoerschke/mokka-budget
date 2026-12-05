@@ -11,20 +11,24 @@ import de.timkodiert.mokka.domain.AccountDTO;
 import de.timkodiert.mokka.domain.Reference;
 import de.timkodiert.mokka.domain.model.Account;
 import de.timkodiert.mokka.domain.repository.AccountsRepository;
+import de.timkodiert.mokka.domain.repository.FixedExpensesRepository;
 import de.timkodiert.mokka.domain.repository.UniqueTurnoverRepository;
 
 public class AccountCrudServiceImpl implements AccountCrudService {
 
     private final AccountsRepository accountsRepository;
     private final UniqueTurnoverRepository uniqueTurnoverRepository;
+    private final FixedExpensesRepository fixedExpensesRepository;
     private final AccountBalanceCalculatorFactory accountBalanceCalculatorFactory;
 
     @Inject
     public AccountCrudServiceImpl(AccountsRepository accountsRepository,
                                   UniqueTurnoverRepository uniqueTurnoverRepository,
+                                  FixedExpensesRepository fixedExpensesRepository,
                                   AccountBalanceCalculatorFactory accountBalanceCalculatorFactory) {
         this.accountsRepository = accountsRepository;
         this.uniqueTurnoverRepository = uniqueTurnoverRepository;
+        this.fixedExpensesRepository = fixedExpensesRepository;
         this.accountBalanceCalculatorFactory = accountBalanceCalculatorFactory;
     }
 
@@ -69,7 +73,9 @@ public class AccountCrudServiceImpl implements AccountCrudService {
     @Override
     public boolean delete(int id) {
         Account account = accountsRepository.findById(id);
-        if (account == null || uniqueTurnoverRepository.existsByAccount(id)) {
+        if (account == null
+                || uniqueTurnoverRepository.existsByAccount(id)
+                || fixedExpensesRepository.existsByAccount(id)) {
             return false;
         }
         accountsRepository.remove(account);
